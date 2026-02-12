@@ -1,0 +1,186 @@
+# GoReleaser configuration for IntendCloud
+# Builds binaries for multiple platforms and creates Homebrew formula
+
+# Version 1 format for compatibility with goreleaser-action v1.26
+# version: 2
+
+before:
+  hooks:
+    # Run tests before building
+    - go test ./...
+    # Run security scan
+    - go vet ./...
+
+builds:
+  - id: intend
+    binary: intend
+    main: .
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    # Skip 32-bit builds
+    ignore:
+      - goos: windows
+        goarch: arm64
+    ldflags:
+      - -s -w
+      - -X main.version={{.Version}}
+      - -X main.commit={{.Commit}}
+      - -X main.date={{.Date}}
+    flags:
+      - -trimpath
+
+archives:
+  - id: intend
+    format: tar.gz
+    name_template: >-
+      {{ .ProjectName }}_
+      {{- .Version }}_
+      {{- title .Os }}_
+      {{- if eq .Arch "amd64" }}x86_64
+      {{- else if eq .Arch "386" }}i386
+      {{- else }}{{ .Arch }}{{ end }}
+    format_overrides:
+      - goos: windows
+        format: zip
+    files:
+      - README.md
+      - LICENSE
+
+checksum:
+  name_template: 'checksums.txt'
+
+snapshot:
+  name_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - '^docs:'
+      - '^test:'
+      - '^chore:'
+      - 'merge conflict'
+      - Merge pull request
+      - Merge remote-tracking branch
+      - Merge branch
+  groups:
+    - title: 'New Features'
+      regexp: "^.*feat[(\\w)]*:+.*$"
+      order: 0
+    - title: 'Security Updates'
+      regexp: "^.*security[(\\w)]*:+.*$"
+      order: 1
+    - title: 'Bug Fixes'
+      regexp: "^.*fix[(\\w)]*:+.*$"
+      order: 2
+    - title: 'Performance Improvements'
+      regexp: "^.*perf[(\\w)]*:+.*$"
+      order: 3
+    - title: 'Other Changes'
+      order: 999
+
+# Homebrew tap configuration
+brews:
+  - name: intend
+    repository:
+      owner: intendcloud
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    
+    # Customize the formula
+    folder: Formula
+    homepage: https://github.com/intendcloud/intend
+    description: "Free compliance scanning CLI for Terraform and cloud infrastructure"
+    license: "MIT"
+    
+    # Dependencies
+    dependencies:
+      - name: python3
+        type: optional
+      - name: checkov
+        type: optional
+    
+    # Installation instructions
+    install: |
+      bin.install "intend"
+    
+    # Test the installation
+    test: |
+      system "#{bin}/intend", "--version"
+    
+    # Post-install message
+    caveats: |
+      IntendCloud Audit CLI installed successfully!
+      
+      Quick Start:
+        1. Install scanners (optional):
+           pip3 install checkov
+        
+        2. Run your first audit:
+           intend audit --terraform-dir ./my-terraform --frameworks cis-aws
+      
+      Documentation: https://github.com/intendcloud/intend
+      
+      Free Tier: CIS AWS, Azure, GCP (full frameworks)
+      Enterprise Platform: https://intendcloud.com
+
+# Docker images (optional, for future)
+# Disabled: Dockerfile not yet created
+# dockers:
+#   - image_templates:
+#       - "intendcloud/intendcloud:{{ .Version }}-amd64"
+#       - "intendcloud/intendcloud:latest-amd64"
+#     use: buildx
+#     dockerfile: Dockerfile
+#     build_flag_templates:
+#       - "--platform=linux/amd64"
+#       - "--label=org.opencontainers.image.created={{.Date}}"
+#       - "--label=org.opencontainers.image.title={{.ProjectName}}"
+#       - "--label=org.opencontainers.image.revision={{.FullCommit}}"
+#       - "--label=org.opencontainers.image.version={{.Version}}"
+#     skip_push: auto
+
+# Release notes configuration
+release:
+  github:
+    owner: intendcloud
+    name: intend
+  draft: false
+  prerelease: auto
+  mode: replace
+  header: |
+    ## IntendCloud Audit {{ .Tag }} ({{ .Date }})
+    
+    Free compliance scanning for Terraform and cloud infrastructure.
+    
+    ### Installation
+    
+    **macOS/Linux (Homebrew):**
+    ```bash
+    brew tap intendcloud/tap
+    brew install intend
+    ```
+    
+    **Manual Download:**
+    Download the appropriate binary for your platform below.
+    
+  footer: |
+    **Full Changelog**: https://github.com/intendcloud/intend/compare/{{ .PreviousTag }}...{{ .Tag }}
+    
+    **Security**: All binaries are checksummed. Verify with `checksums.txt`.
+
+# SBOM generation (Software Bill of Materials)
+# Disabled: requires syft to be installed in CI environment
+# sboms:
+#   - artifacts: archive
+
+# Signing (optional, for macOS notarization)
+# signs:
+#   - artifacts: checksum

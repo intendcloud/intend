@@ -1,0 +1,541 @@
+{
+  "framework": "cis-aws",
+  "version": "3.0.0",
+  "tier": "free",
+  "last_updated": "2026-02-12",
+  "description": "CIS Amazon Web Services Foundations Benchmark v3.0.0",
+  "controls": [
+    {
+      "id": "CIS-1.4",
+      "name": "Ensure no root user access key exists",
+      "category": "Identity and Access Management",
+      "description": "The root user is the most privileged user in an AWS account. Access keys provide programmatic access to AWS. No access keys should be created for the root user.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_root_user_no_access_keys",
+                "description": "Check if root user has access keys"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-1.14",
+      "name": "Ensure access keys are rotated every 90 days or less",
+      "category": "Identity and Access Management",
+      "description": "Access keys should be rotated regularly to reduce the window of opportunity for an access key associated with a compromised or terminated account.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_access_keys_rotated_90_days",
+                "description": "Check if IAM access keys are rotated every 90 days"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-2.1.1",
+      "name": "Ensure S3 Bucket encryption is enabled",
+      "category": "Storage",
+      "description": "Amazon S3 buckets should have default encryption enabled to protect data at rest.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_19",
+                "description": "Ensure all data stored in S3 bucket is securely encrypted at rest",
+                "resource_types": ["aws_s3_bucket"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "s3_bucket_default_encryption",
+                "description": "Check if S3 buckets have default encryption enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-2.1.2",
+      "name": "Ensure S3 Bucket has public access restrictions",
+      "category": "Storage",
+      "description": "S3 buckets should block public access to prevent unauthorized data exposure.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV2_AWS_6",
+                "description": "Ensure that S3 bucket has a Public Access block",
+                "resource_types": ["aws_s3_bucket"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "s3_bucket_public_access_block",
+                "description": "Check if S3 buckets have public access blocked"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-2.2.1",
+      "name": "Ensure EBS volume encryption is enabled",
+      "category": "Storage",
+      "description": "EBS volumes should be encrypted to protect data at rest.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_3",
+                "description": "Ensure all data stored in EBS is securely encrypted",
+                "resource_types": ["aws_ebs_volume"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "ec2_ebs_volume_encryption",
+                "description": "Check if EBS volumes are encrypted"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-2.3.1",
+      "name": "Ensure RDS encryption is enabled",
+      "category": "Database",
+      "description": "RDS instances should have encryption enabled to protect data at rest.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_16",
+                "description": "Ensure all data stored in RDS is securely encrypted at rest",
+                "resource_types": ["aws_db_instance", "aws_rds_cluster"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "rds_instance_storage_encrypted",
+                "description": "Check if RDS instances have encryption enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-3.1",
+      "name": "Ensure CloudTrail is enabled in all regions",
+      "category": "Logging and Monitoring",
+      "description": "CloudTrail should be enabled in all regions to log all API activity for security analysis and compliance.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_67",
+                "description": "Ensure CloudTrail is enabled in all regions",
+                "resource_types": ["aws_cloudtrail"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "cloudtrail_multi_region_enabled",
+                "description": "Check if CloudTrail is enabled in all regions"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-3.2",
+      "name": "Ensure CloudTrail log file validation is enabled",
+      "category": "Logging and Monitoring",
+      "description": "CloudTrail log file validation creates a digitally signed digest file to detect tampering.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_36",
+                "description": "Ensure CloudTrail log file validation is enabled",
+                "resource_types": ["aws_cloudtrail"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "cloudtrail_log_file_validation_enabled",
+                "description": "Check if CloudTrail log file validation is enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-3.8",
+      "name": "Ensure rotation for customer-created KMS keys is enabled",
+      "category": "Logging and Monitoring",
+      "description": "Customer-created KMS keys should have automatic key rotation enabled annually.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_7",
+                "description": "Ensure KMS key rotation is enabled",
+                "resource_types": ["aws_kms_key"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "kms_cmk_rotation_enabled",
+                "description": "Check if KMS key rotation is enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-4.1",
+      "name": "Ensure VPC flow logging is enabled in all VPCs",
+      "category": "Networking",
+      "description": "VPC Flow Logs capture IP traffic information for network interfaces in a VPC.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_76",
+                "description": "Ensure VPC flow logging is enabled in all VPCs",
+                "resource_types": ["aws_vpc"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "vpc_flow_logs_enabled",
+                "description": "Check if VPC flow logs are enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-4.3",
+      "name": "Ensure the default security group restricts all traffic",
+      "category": "Networking",
+      "description": "The default security group should not allow any inbound or outbound traffic.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_23",
+                "description": "Ensure every security group has a description",
+                "resource_types": ["aws_security_group"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "ec2_securitygroup_default_restrict_traffic",
+                "description": "Check if default security groups restrict all traffic"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-4.4",
+      "name": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 22",
+      "category": "Networking",
+      "description": "Security groups should not allow unrestricted SSH access from the internet.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_24",
+                "description": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+                "resource_types": ["aws_security_group"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_22",
+                "description": "Check if security groups allow SSH from internet"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-4.5",
+      "name": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 3389",
+      "category": "Networking",
+      "description": "Security groups should not allow unrestricted RDP access from the internet.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_25",
+                "description": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 3389",
+                "resource_types": ["aws_security_group"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_3389",
+                "description": "Check if security groups allow RDP from internet"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-4.6",
+      "name": "Ensure no security groups allow ingress from 0.0.0.0/0 to port 80",
+      "category": "Networking",
+      "description": "Security groups should restrict HTTP access unless behind a load balancer.",
+      "severity": "high",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_260",
+                "description": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+                "resource_types": ["aws_security_group"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "ec2_securitygroup_allow_ingress_from_internet_to_tcp_port_80",
+                "description": "Check if security groups allow HTTP from internet"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-5.1",
+      "name": "Ensure IAM password policy requires minimum length of 14 or greater",
+      "category": "Identity and Access Management",
+      "description": "IAM password policies should enforce strong password requirements.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_9",
+                "description": "Ensure IAM password policy requires minimum length of 14 or greater",
+                "resource_types": ["aws_iam_account_password_policy"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_password_policy_minimum_length_14",
+                "description": "Check if IAM password policy requires minimum length 14"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-5.2",
+      "name": "Ensure IAM password policy prevents password reuse",
+      "category": "Identity and Access Management",
+      "description": "IAM password policy should prevent reuse of previous 24 passwords.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_12",
+                "description": "Ensure IAM password policy prevents password reuse",
+                "resource_types": ["aws_iam_account_password_policy"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_password_policy_reuse_24",
+                "description": "Check if IAM password policy prevents reuse of 24 passwords"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-5.3",
+      "name": "Ensure MFA is enabled for all IAM users with console password",
+      "category": "Identity and Access Management",
+      "description": "Multi-factor authentication adds an extra layer of protection on top of username and password.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_user_mfa_enabled_console_access",
+                "description": "Check if MFA is enabled for IAM users with console access"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-5.4",
+      "name": "Ensure MFA is enabled for the root user",
+      "category": "Identity and Access Management",
+      "description": "The root user should have MFA enabled as an additional security measure.",
+      "severity": "critical",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_root_mfa_enabled",
+                "description": "Check if root user has MFA enabled"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-5.6",
+      "name": "Ensure IAM policies are attached only to groups or roles",
+      "category": "Identity and Access Management",
+      "description": "IAM policies should be assigned to groups or roles rather than directly to users.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_40",
+                "description": "Ensure IAM policies are attached only to groups or roles",
+                "resource_types": ["aws_iam_user_policy_attachment"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "iam_policy_attached_only_to_group_or_roles",
+                "description": "Check if IAM policies are attached only to groups or roles"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CIS-6.1",
+      "name": "Ensure RDS instances have enhanced monitoring enabled",
+      "category": "Database",
+      "description": "Enhanced monitoring provides real-time operating system metrics for RDS instances.",
+      "severity": "medium",
+      "implementations": {
+        "aws": {
+          "checks": {
+            "iac": [
+              {
+                "tool": "checkov",
+                "check_id": "CKV_AWS_118",
+                "description": "Ensure that enhanced monitoring is enabled for Amazon RDS instances",
+                "resource_types": ["aws_db_instance"]
+              }
+            ],
+            "runtime": [
+              {
+                "tool": "prowler",
+                "check_id": "rds_instance_enhanced_monitoring_enabled",
+                "description": "Check if RDS enhanced monitoring is enabled"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
